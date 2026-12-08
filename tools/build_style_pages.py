@@ -61,7 +61,7 @@ SITE = "https://fontloom.com"
 # new one. These are the values the hand-written pages carry; bump both here
 # and there in the same commit whenever the asset changes.
 ASSET_V = {
-    "css": 34,
+    "css": 35,
     "toolbar": 1,
     "core": 14,
     "site": 2,

@@ -63,7 +63,7 @@ Ten tools sharing one transform engine (`FancyText` in
   …). Same `styletool.js` runtime, locked to one style with `data-style` on
   `<main>`; the page itself bakes in the full A–Z character map as static HTML
   and the support note, so it is real content with JavaScript off (which is
-  why the locked card omits the note — `staticSupport`).
+  why the locked result panel omits the note — `staticSupport`).
 - **Four platform pages** — `/instagram-fonts/`, `/discord-fonts/`,
   `/tiktok-fonts/`, `/twitter-fonts/`. Hand-written, and the only pages that
   make per-platform claims. The shortlist each publishes comes from
@@ -92,7 +92,10 @@ Ten tools sharing one transform engine (`FancyText` in
 - **The character inserter** — `assets/js/charinsert.js`, on `/` and
   `/combine/` only. Opt in with `data-char-insert` on the `.input-shell`; it
   builds the button, the tabbed panel and the grid itself, so JavaScript off
-  leaves no dead control. It fetches `characters.js` (~12kB gzipped) the first
+  leaves no dead control. `data-char-insert="inside"` (the Combiner) mounts
+  the button at the right end of the input row instead of after the shell,
+  face only on a phone; with no pill row to sit in, it used to hang flush off
+  the bottom edge of the input. It fetches `characters.js` (~12kB gzipped) the first
   time the panel opens rather than on page load. On the homepage it is also
   the **change-the-face control**: the face lives in the ordinary text box,
   so changing it is picking another one from this panel, and no second
@@ -168,6 +171,15 @@ Nothing may auto-expand and push the result panel off screen. The Combiner
 loads fully **collapsed** (no step editing, no gallery open). Any inline
 gallery caps its height (`min(46vh, 420px)`) and scrolls internally.
 
+Two layouts follow from this. The **Mixer result panel sits directly under
+the input**, above the pattern buttons, the paint strip and the palette: the
+palette is 33 tiles long, and a result below it put Copy eleven rows down on
+a phone. And the **homepage has one status line** between the control bar and
+the gallery (`.gallery-status`): the preview hint while the box is empty, the
+character count once it is not. As two lines in two large margins they pushed
+the first tile row 563px down — and the count read "10 characters typed" over
+an empty box, because it was counting the sample.
+
 ### Preview before pick — no blind dropdowns
 Style choices are made from **tile galleries showing the live transformed
 text**, never from `<select>`s or name-only lists. In the Combiner, the
@@ -182,6 +194,18 @@ any expanded content inside opt out via `closest()`), with a visible labeled
 affordance (the "✎ Change" / "▾ Done" pill) and a hover accent — never just
 an unlabeled header strip.
 
+A **character card** copies on a click anywhere, so it says so: its foot is
+the homepage tile banner — the Style link at the left, a copy icon
+(`.char-copy`) at the right, a 2px `--dest-chars` rule along the top. The
+name stays above the banner, because a 170px card cannot hold the name, the
+link and the icon on one line. Before this the only label on a card that
+copies was "Style text", which is the other action.
+
+A **style landing page** has one result and one job, so `styletool.js` builds
+it as the Combiner's `.result-panel` (`buildLockedPanel`): accent border,
+style name, star, and a labeled **Copy** button. A lone gallery tile with a
+15px icon looked like one of many on a page that has only one.
+
 ### Introduce features with examples, not defaults
 No seeded "default favorites". Preset recipes live in core
 (`COMBO_EXAMPLES` / `MIX_EXAMPLES` / `CHAR_EXAMPLES`) and render on the
@@ -192,6 +216,13 @@ homepage as ordinary gallery tiles **mixed in beside their ingredient styles**
 typed text already in it. Favorites are strictly user-created (starred styles
 pin to the gallery front; combos/mixes are named on save and appear as chips
 on the tool pages).
+
+The same goes for the offer to sync them. The `#sync-line` that `sch3ma.js`
+draws above the gallery is **hidden until one favorite exists**, and is then
+a quiet line with a plain link ("1 favorite, saved in this browser. Keep
+favorites on every device"). As an outlined button shown to everybody it was
+the brightest control above the gallery, offering to keep something the
+visitor did not have.
 
 **A character tile is an example, not a control.** All six go to the same
 place — the picker page, carrying the words and never the character, because
@@ -386,6 +417,13 @@ Every tool page carries two things that are not decoration:
   characters and, when they differ, what the string counts as against a length
   limit. This is the most-reported surprise with fancy text and it is
   completely invisible without the number.
+
+On the focused pages a note that **two or more cards share is printed once**,
+below the grid, under a label naming those styles ("Every style on this page"
+when it is all of them). Notes attach by mechanism, so `/flip/` printed the
+same five lines on three of its four cards. A card whose note is its own
+keeps it. In a `.variant-tile` the note takes the spare height, not the
+output, so the outputs and banners of a row stay level.
 
 ### Zalgo has a hard cap
 `ZALGO_MAX_MARKS` (12) is a safety limit, not a style choice: shaping cost is

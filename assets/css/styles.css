@@ -1293,6 +1293,11 @@ a.fav-pill:hover { text-decoration: none; }
   font-size: clamp(20px, 2.4vw, 24px);
   padding-bottom: 2px;
 }
+/* Two cards in a row can have notes of different length. The note takes the
+   spare height, not the output, so the outputs and the banners of the row
+   stay on one line and the space goes to the foot of the shorter card. */
+.variant-tile .tile-output { flex: 0 0 auto; }
+.variant-tile .tile-support { flex: 1 0 auto; }
 
 /* ---------- "where this works" note ---------- */
 .tile-support {
