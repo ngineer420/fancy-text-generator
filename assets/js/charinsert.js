@@ -137,7 +137,16 @@
 
     panel.append(tabsEl, searchWrap, noteEl, statusEl, grid, emptyEl, moreEl);
     wrap.append(btn, panel);
-    shell.insertAdjacentElement("afterend", wrap);
+    // `data-char-insert="inside"` puts the button at the right end of the
+    // input row. The class marks that the button exists, so the input keeps
+    // its full width with JavaScript off.
+    if (shell.dataset.charInsert === "inside") {
+      btn.setAttribute("aria-label", "Add a face");
+      shell.appendChild(wrap);
+      shell.classList.add("has-charpick");
+    } else {
+      shell.insertAdjacentElement("afterend", wrap);
+    }
 
     // ---------------------------------------------------------------
     // Cards. Built once per tab and kept — filtering only hides them, the

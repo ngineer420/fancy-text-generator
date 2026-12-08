@@ -407,6 +407,10 @@
       const hasInput = raw.trim().length > 0;
       const text = hasInput ? raw : SAMPLE_TEXT;
       emptyState.hidden = hasInput;
+      // One status line under the control bar. An empty box shows the hint,
+      // and typed text shows the count. The count of the sample text said
+      // "10 characters typed" to a visitor who typed nothing.
+      if (countEl) countEl.hidden = !hasInput;
       if (clearBtn) clearBtn.hidden = raw.length === 0;
 
       // The readout reports the range across the gallery, not one style: on a

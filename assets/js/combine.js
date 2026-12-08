@@ -318,9 +318,12 @@
       const caret = document.createElement("span");
       caret.className = "chain-step-controls chain-caret";
       caret.setAttribute("aria-hidden", "true");
-      caret.textContent = editingIndex === index ? "▾" : "▸";
+      caret.textContent = "▾";
 
-      head.append(num, name, caret);
+      // Closed, the row has its "+" and its label. The small "▸" drew as a
+      // stray dot at this size, so the caret shows only while the row is open.
+      if (editingIndex === index) head.append(num, name, caret);
+      else head.append(num, name);
       li.appendChild(head);
       return li;
     }

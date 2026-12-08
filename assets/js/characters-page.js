@@ -116,6 +116,14 @@
         if (evt.target.closest("button, a")) return;
         doCopy();
       });
+      // The copy icon in the banner is the labeled form of the same action.
+      const copyBtn = card.querySelector(".char-copy");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", (evt) => {
+          evt.stopPropagation();
+          doCopy();
+        });
+      }
       card.addEventListener("keydown", (evt) => {
         if (evt.target !== card) return;
         if (evt.key === "Enter" || evt.key === " ") {
