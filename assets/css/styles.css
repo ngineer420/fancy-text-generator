@@ -1269,7 +1269,11 @@ a.fav-pill:hover { text-decoration: none; }
   margin: 8px 2px 0;
   min-height: 1.3em;
 }
+.char-count[hidden] { display: none; }
 .char-count strong { color: var(--text-dim); font-weight: 700; }
+/* Homepage: the count and the preview hint are one status line under the
+   control bar. An empty box shows the hint, and typed text shows the count. */
+.gallery-status { justify-content: center; margin: 0 2px 14px; }
 /* The gap between "visible" and "counted" is the whole reason this exists,
    so the second number gets the warmer colour rather than blending in. */
 .count-warn { color: var(--accent-dim); }
@@ -1289,6 +1293,11 @@ a.fav-pill:hover { text-decoration: none; }
   font-size: clamp(20px, 2.4vw, 24px);
   padding-bottom: 2px;
 }
+/* Two cards in a row can have notes of different length. The note takes the
+   spare height, not the output, so the outputs and the banners of the row
+   stay on one line and the space goes to the foot of the shorter card. */
+.variant-tile .tile-output { flex: 0 0 auto; }
+.variant-tile .tile-support { flex: 1 0 auto; }
 
 /* ---------- "where this works" note ---------- */
 .tile-support {
@@ -1320,6 +1329,27 @@ a.fav-pill:hover { text-decoration: none; }
 }
 :root[data-theme="light"] .support-watch .support-key,
 :root[data-theme="light"] .support-gap .support-key { color: #a2542a; }
+
+/* A note that two or more cards have in common, printed one time. */
+.shared-support { display: grid; gap: 10px; margin-top: 12px; }
+.shared-support .tile-support {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.shared-support-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--text-dim);
+}
+.tile-support[hidden] { display: none; }
+
+/* A style landing page: one result, in the result panel of the Combiner. */
+.variant-grid .locked-result { margin-top: 0; grid-column: 1 / -1; }
+.locked-result.is-copied { border-color: var(--accent); }
 
 .support-standalone .tile-support {
   background: var(--bg-raised);
@@ -1726,6 +1756,40 @@ a.fav-pill:hover { text-decoration: none; }
 .char-card.is-copied .char-copied { opacity: 1; }
 .char-card.is-copied .char-insert { opacity: 0; }
 
+/* The banner, the same strip the homepage tiles end in: the way out at the
+   left, the copy icon at the right, and a 2px rule in the pickers color
+   because this card goes somewhere. Full-bleed, so its negative margin
+   cancels the card's own padding. */
+.char-foot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 36px;
+  margin: 2px -10px -10px;
+  padding: 4px 8px 4px 4px;
+  border-top: 2px solid color-mix(in srgb, var(--dest-chars) 60%, transparent);
+  border-radius: 0 0 11px 11px;
+  background: var(--bg-inset);
+}
+.char-foot .char-insert {
+  align-self: center;
+  margin-top: 0;
+  color: color-mix(in srgb, var(--dest-chars) 72%, var(--text-dim));
+}
+.char-foot .char-insert:hover {
+  background: color-mix(in srgb, var(--dest-chars) 16%, transparent);
+  border-color: color-mix(in srgb, var(--dest-chars) 45%, transparent);
+  color: var(--text);
+}
+.char-foot .char-copied {
+  inset: 0 auto 0 12px;
+  display: flex;
+  align-items: center;
+}
+.char-card:hover .copy-icon-btn { opacity: 1; color: var(--accent); }
+
 .char-card.is-copied {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, var(--bg-raised));
@@ -1772,6 +1836,24 @@ a.fav-pill:hover { text-decoration: none; }
 /* Pill-sized where it sits in the homepage's filter row; full-height where
    it sits beside the Combiner's input. */
 #control-bar .charpick-btn { min-height: 28px; padding: 0 11px; font-size: 12px; }
+/* Combiner: the button sits inside the input row, at its right end. Below the
+   input it touched the input's bottom edge and read as a broken suggestion
+   list. */
+.input-shell > .charpick {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+}
+.input-shell > .charpick .charpick-panel { left: auto; right: -6px; top: calc(100% + 12px); }
+.tool-shell .input-shell.has-charpick input { padding-right: 196px; }
+.input-shell.has-charpick .clear-btn { right: 156px; }
+@media (max-width: 699px) {
+  /* On a phone the face alone is the button. Its name stays in aria-label. */
+  .input-shell > .charpick .charpick-btn-text { display: none; }
+  .tool-shell .input-shell.has-charpick input { padding-right: 116px; }
+  .input-shell.has-charpick .clear-btn { right: 76px; }
+}
 #control-bar .charpick-panel { left: auto; right: 0; }
 .charpick-btn {
   display: inline-flex;
@@ -1916,4 +1998,11 @@ a.fav-pill:hover { text-decoration: none; }
   .charpick { width: 100%; }
   .charpick-btn { width: 100%; justify-content: center; }
   .charpick-panel { width: min(420px, calc(100vw - 24px)); }
+}
+
+/* Inside the Combiner's input row the button keeps its own width on a phone.
+   This rule comes after the full-width rule above, and must. */
+@media (max-width: 699px) {
+  .input-shell > .charpick { width: fit-content; }
+  .input-shell > .charpick .charpick-btn { width: auto; }
 }

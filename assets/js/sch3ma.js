@@ -87,7 +87,24 @@ const CSS = `
 .sync-line button:hover { opacity: .75; }
 .sync-line .quiet { border-color: transparent; text-decoration: underline; padding: 5px 4px; }
 .sync-line .note { flex-basis: 100%; margin: 0; }
+.sync-line[hidden] { display: none; }
+.sync-line.is-quiet { font-size: 12.5px; gap: 4px 6px; margin: 0 2px 10px; }
+.sync-line.is-quiet button { font-size: inherit; }
 `;
+
+let controlDb = null;
+let controlState = null;
+
+function favoriteCount() {
+  const d = Favs.snapshot();
+  const len = (v) => (Array.isArray(v) ? v.length : 0);
+  return len(d.styles) + len(d.combos) + len(d.mixes) + len(d.chars);
+}
+
+// The "off" line depends on the favorite count, so a star redraws it.
+window.addEventListener("ftg:favorites-changed", () => {
+  if (controlState === "off") renderControl(controlDb, "off");
+});
 
 function renderControl(db, state, note) {
   const gallery = document.getElementById("gallery");
@@ -103,6 +120,10 @@ function renderControl(db, state, note) {
     gallery.parentNode.insertBefore(line, gallery);
   }
   line.textContent = "";
+  line.hidden = false;
+  line.classList.remove("is-quiet");
+  controlDb = db;
+  controlState = state;
   const span = document.createElement("span");
   const button = document.createElement("button");
   button.type = "button";
@@ -144,8 +165,15 @@ function renderControl(db, state, note) {
     span.textContent = "Check your inbox. Open the link on any device and your favorites are there.";
     line.append(span);
   } else {
-    span.textContent = "Favorites stay in this browser.";
-    button.textContent = "Keep them on every device";
+    // The offer to keep favorites has no subject until a favorite exists, so
+    // the line stays hidden for a visitor with none. With one or more it is a
+    // quiet line with a plain link, not the brightest control above the gallery.
+    const n = favoriteCount();
+    if (n === 0) { line.hidden = true; return; }
+    line.classList.add("is-quiet");
+    span.textContent = n + (n === 1 ? " favorite" : " favorites") + ", saved in this browser.";
+    button.textContent = "Keep favorites on every device";
+    button.className = "quiet";
     button.onclick = () => renderControl(db, "form");
     line.append(span, button);
   }

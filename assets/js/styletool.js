@@ -211,18 +211,70 @@
 
     /* ---------- the "where this works" note ---------- */
 
+    function noteFor(variant) {
+      return variant.support ? SUPPORT_KINDS[variant.support] : supportNote(variant.chain[0]);
+    }
+
+    function noteLines(note) {
+      return [
+        '<span class="support-line support-works"><span class="support-key">Works</span>' + note.works + "</span>",
+        '<span class="support-line support-watch"><span class="support-key">Watch out</span>' + note.watch + "</span>",
+      ];
+    }
+
+    /* A note attaches by mechanism, so cards with one mechanism carry the same
+       words. Two or more cards with the same note give it up, and the page
+       prints it one time below the grid with the names of those styles. A
+       card whose note is its own keeps it. */
+    const sharedNotes = new Map();
+
+    function findSharedNotes(variants) {
+      const groups = new Map();
+      for (const v of variants) {
+        const note = noteFor(v);
+        const key = note.works + "\n" + note.watch;
+        if (!groups.has(key)) groups.set(key, { note, variants: [] });
+        groups.get(key).variants.push(v);
+      }
+      for (const [key, g] of groups) if (g.variants.length > 1) sharedNotes.set(key, g);
+    }
+
+    function isShared(variant) {
+      const note = noteFor(variant);
+      return sharedNotes.has(note.works + "\n" + note.watch);
+    }
+
+    function renderSharedNotes(total) {
+      if (!sharedNotes.size) return;
+      const host = document.createElement("div");
+      host.className = "shared-support";
+      for (const g of sharedNotes.values()) {
+        const block = document.createElement("div");
+        block.className = "tile-support";
+        const label = document.createElement("span");
+        label.className = "shared-support-label";
+        label.textContent = g.variants.length === total
+          ? "Every style on this page"
+          : g.variants.map((v) => v.name).join(" · ");
+        block.appendChild(label);
+        block.insertAdjacentHTML("beforeend", noteLines(g.note).join(""));
+        host.appendChild(block);
+      }
+      grid.insertAdjacentElement("afterend", host);
+    }
+
     function supportBlock(variant) {
-      const note = variant.support ? SUPPORT_KINDS[variant.support] : supportNote(variant.chain[0]);
+      const note = noteFor(variant);
       const wrap = document.createElement("div");
       wrap.className = "tile-support";
       const bits = [];
       if (variant.blurb) bits.push('<span class="support-blurb">' + variant.blurb + "</span>");
-      bits.push('<span class="support-line support-works"><span class="support-key">Works</span>' + note.works + "</span>");
-      bits.push('<span class="support-line support-watch"><span class="support-key">Watch out</span>' + note.watch + "</span>");
+      if (!isShared(variant)) bits.push(...noteLines(note));
       if (variant.gap) {
         bits.push('<span class="support-line support-gap"><span class="support-key">Missing letters</span>' + variant.gap + "</span>");
       }
       wrap.innerHTML = bits.join("");
+      wrap.hidden = bits.length === 0;
       return wrap;
     }
 
@@ -311,6 +363,58 @@
 
       cards.push({ variant, outputEl: output, starEl, cardEl: card });
       grid.appendChild(card);
+    }
+
+    /* ---------- locked mode: one style, one result panel ---------- */
+    /* A style landing page has one result and one job, which is to copy it.
+       It gets the result panel of the Combiner and the Mixer, with a labeled
+       Copy button, not a gallery tile with a 15px icon. */
+
+    function buildLockedPanel(variant) {
+      const panel = document.createElement("div");
+      panel.className = "result-panel locked-result";
+
+      const head = document.createElement("div");
+      head.className = "result-head";
+      const label = document.createElement("span");
+      label.className = "result-label";
+      label.textContent = variant.name;
+
+      const actions = document.createElement("span");
+      actions.className = "result-actions";
+      const starEl = document.createElement("button");
+      starEl.type = "button";
+      starEl.className = "fav-star-btn";
+      starEl.addEventListener("click", () => {
+        Favs.toggleStyle(variant.chain[0]);
+        syncStars();
+      });
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "copy-result-btn";
+      copyBtn.textContent = "Copy";
+      copyBtn.setAttribute("aria-label", "Copy " + variant.name + " text");
+      actions.append(starEl, copyBtn);
+      head.append(label, actions);
+
+      const output = document.createElement("div");
+      output.className = "result-text";
+      panel.append(head, output);
+
+      const doCopy = wireCopy(panel, () => output.textContent, variant.name);
+      copyBtn.addEventListener("click", async (evt) => {
+        await doCopy(evt);
+        copyBtn.classList.add("is-copied");
+        copyBtn.textContent = "Copied ✓";
+        clearTimeout(copyBtn._labelTimer);
+        copyBtn._labelTimer = setTimeout(() => {
+          copyBtn.classList.remove("is-copied");
+          copyBtn.textContent = "Copy";
+        }, 1200);
+      });
+
+      cards.push({ variant, outputEl: output, starEl, cardEl: panel });
+      grid.appendChild(panel);
     }
 
     function syncStars() {
@@ -402,7 +506,13 @@
       });
     } else {
       if (!grid) return;
-      config.variants.forEach(buildCard);
+      if (config.staticSupport) {
+        config.variants.forEach(buildLockedPanel);
+      } else {
+        findSharedNotes(config.variants);
+        config.variants.forEach(buildCard);
+        renderSharedNotes(config.variants.length);
+      }
       syncStars();
     }
 

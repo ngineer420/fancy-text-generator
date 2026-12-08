@@ -24,7 +24,7 @@
 <!-- Bump ?v= on ALL asset links whenever styles.css or any js changes, so
      browsers holding a cached copy (GitHub Pages serves max-age=600) can't
      pair a stale asset with fresh HTML. -->
-<link rel="stylesheet" href="/assets/css/styles.css?v=33">
+<link rel="stylesheet" href="/assets/css/styles.css?v=35">
 <script src="/assets/js/toolbar.js?v=1" defer></script>
 
 <script type="application/ld+json">
@@ -144,20 +144,8 @@
 
     <p class="char-count" id="char-count" role="status"></p>
 
-    <div class="preset-row" id="fav-row" role="group" aria-label="Favorite mixes" hidden></div>
-
-    <div class="pattern-row" role="group" aria-label="Quick patterns">
-      <button type="button" id="pattern-alternate" class="filter-pill" title="Apply the selected style to every other letter">Alternate</button>
-      <button type="button" id="pattern-words" class="filter-pill" title="A different style for each word">By word</button>
-      <button type="button" id="pattern-shuffle" class="filter-pill" title="A random style for every letter">Shuffle</button>
-      <button type="button" id="pattern-reset" class="filter-pill" title="Back to plain text">Reset</button>
-    </div>
-
-    <div class="mix-letters" id="letter-row"></div>
-    <p class="preview-hint" id="mix-hint">Pick a style below, then click or drag across your letters to paint it on.</p>
-
-    <div class="mix-palette" id="palette" role="group" aria-label="Styles"></div>
-
+    <!-- The result sits above the palette. The palette is 33 tiles long, and
+         a result below it put the Copy button off the first screen. -->
     <div class="result-panel">
       <div class="result-head">
         <span class="result-label">Result</span>
@@ -174,6 +162,20 @@
         <button type="button" id="fav-name-cancel" class="fav-name-cancel">Cancel</button>
       </div>
     </div>
+
+    <div class="preset-row" id="fav-row" role="group" aria-label="Favorite mixes" hidden></div>
+
+    <div class="pattern-row" role="group" aria-label="Quick patterns">
+      <button type="button" id="pattern-alternate" class="filter-pill" title="Apply the selected style to every other letter">Alternate</button>
+      <button type="button" id="pattern-words" class="filter-pill" title="A different style for each word">By word</button>
+      <button type="button" id="pattern-shuffle" class="filter-pill" title="A random style for every letter">Shuffle</button>
+      <button type="button" id="pattern-reset" class="filter-pill" title="Back to plain text">Reset</button>
+    </div>
+
+    <div class="mix-letters" id="letter-row"></div>
+    <p class="preview-hint" id="mix-hint">Pick a style below, then click or drag across your letters to paint it on.</p>
+
+    <div class="mix-palette" id="palette" role="group" aria-label="Styles"></div>
   </div>
 
   <div id="copy-live-region" class="visually-hidden" aria-live="polite"></div>
@@ -233,7 +235,7 @@
 
 <script src="/assets/js/fancytext-core.js?v=14"></script>
 <script src="/assets/js/site.js?v=2"></script>
-<script src="/assets/js/favorites.js?v=5"></script>
+<script src="/assets/js/favorites.js?v=6"></script>
 <script src="/assets/js/mix.js?v=3"></script>
 </body>
 </html>

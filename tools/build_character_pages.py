@@ -133,6 +133,13 @@ def filter_keys(item):
     return " ".join([item["name"]] + item["keywords"]).lower()
 
 
+COPY_ICON = (
+    '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" '
+    'd="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7'
+    'a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg>'
+)
+
+
 def card(item, kind):
     """One character, as a card that copies on click.
 
@@ -163,11 +170,18 @@ def card(item, kind):
         '              <button type="button" class="char-star" aria-pressed="false" title="Save to favorites"'
         ' aria-label="Save %s to favorites">&#9734;</button>' % esc(label),
         '            </span>',
-        '            <a class="char-insert" href="/?text=%s" title="Open the generator with this one in the box"'
+        # The banner of the homepage tiles: the way out at the left, the copy
+        # icon at the right. The whole card copies, and until this banner no
+        # part of the card said so.
+        '            <span class="char-foot">',
+        '              <a class="char-insert" href="/?text=%s" title="Open the generator with this one in the box"'
         ' aria-label="Add fancy text to %s in the full generator">'
         '<span aria-hidden="true">+</span> Add fancy text</a>'
         % (esc(urllib.parse.quote(item["char"] + " " + SAMPLE_TEXT, safe="")), esc(label)),
-        '            <span class="char-copied" aria-hidden="true">Copied</span>',
+        '              <span class="char-copied" aria-hidden="true">Copied</span>',
+        '              <button type="button" class="char-copy copy-icon-btn" aria-label="Copy %s">%s</button>'
+        % (esc(label), COPY_ICON),
+        '            </span>',
         '          </div>',
         '        </li>',
     ]
