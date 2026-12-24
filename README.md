@@ -1,6 +1,6 @@
 # fontloom.com
 
-A free, ad-supported fancy text generator: type plain text and instantly get 40 stylized Unicode versions of it — bold, italic, script, gothic/fraktur, double-struck, bubble/circled, squared, small caps, superscript/subscript, strikethrough, underline, overline, upside-down, mirrored, and three intensities of zalgo/glitch text — each with a one-click Copy button.
+A free, ad-supported fancy text generator: type plain text and instantly get 42 stylized Unicode versions of it — bold, italic, script, gothic/fraktur, double-struck, bubble/circled, squared, small caps, superscript/subscript, strikethrough, underline, overline, upside-down, mirrored, lookalike letters from other scripts (faux Cyrillic, Japanese and runic), and three intensities of zalgo/glitch text — each with a one-click Copy button.
 
 Alongside the fonts there are sixteen character-picker pages — `/kaomoji/` and
 `/symbols/`, each with a page per mood and per kind — where a click copies the
@@ -12,7 +12,7 @@ words": one input at the top holds the line, every card *prints* it beside
 its own character so you are choosing against something you can read, and
 editing it re-runs the whole page without costing you your place in the grid. Those pages style nothing themselves: the
 homepage is the only styler on the site, and a face there is simply text in
-the text box, which is why all 40 tiles restyle around it for free. The same
+the text box, which is why all 42 tiles restyle around it for free. The same
 move works from the other side — the homepage and the Combiner carry an **Add
 a face** button beside their input, so a line that is already the shape you
 want can take a face, or swap the one it has, without a trip to another page.
@@ -54,11 +54,12 @@ Every character shipped in `assets/js/characters.js` has to render in a font the
 device already has — the site loads no webfont, so a character without one
 arrives as a tofu box. `node tools/check_glyphs.mjs` paints each one in real
 headless Chrome and fails on anything that draws the same bitmap as an
-unassigned code point. Run it after touching that file.
+unassigned code point. It checks the letters of the lookalike styles in the
+same way. Run it after touching that file or one of those maps.
 
 ### Generated pages — never edit these by hand
 
-The thirty-two per-style landing pages (`/bold-text-generator/`,
+The thirty-four per-style landing pages (`/bold-text-generator/`,
 `/cursive-text-generator/`, …), the link-mesh block inside `index.html`, and
 `sitemap.xml` are written by a generator. Editing any of them in place is
 silently undone the next time it runs:
@@ -99,7 +100,7 @@ glitch/index.html              Zalgo/glitch, with a capped intensity slider
 strikethrough/index.html       Strikethrough, underline, overline, slash
 small-caps/index.html          Small caps, superscript, subscript
 vaporwave/index.html           Fullwidth and spaced-out text
-<style-slug>/index.html        GENERATED per-style landing page (32 of them)
+<style-slug>/index.html        GENERATED per-style landing page (34 of them)
 kaomoji/index.html             GENERATED kaomoji hub, plus one page per mood (8)
 symbols/index.html             GENERATED symbol hub, plus one page per kind (6)
 instagram-fonts/index.html     Which styles survive an Instagram bio

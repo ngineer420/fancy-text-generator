@@ -15,7 +15,7 @@ conventions every change must follow.
 - **Ads: AdSense Auto ads only.** One script tag in each page's `<head>`
   (client `ca-pub-7560786263587509`). NEVER add `.ad-slot` divs or manual ad
   units.
-- **Generated files are never hand-edited.** The 32 per-style landing pages
+- **Generated files are never hand-edited.** The 34 per-style landing pages
   (`/bold-text-generator/`, `/cursive-text-generator/`, … — one per entry in
   `FancyText.STYLE_PAGES`), `/styles/`, the marked link-mesh block in
   `index.html`, and `sitemap.xml` are written by
@@ -40,6 +40,9 @@ conventions every change must follow.
   `node tools/check_glyphs.mjs` paints every code point in real headless
   Chrome and fails on anything matching the bitmap of an unassigned one. It
   certifies the machine it runs on, which is still the check worth having.
+  It also covers every letter of the lookalike styles (`symbol-alphabets`).
+- **Faux Runic leaves S plain on purpose.** The rune that looks like S is ᛋ,
+  and a double S would spell the SS insignia. `core.test.js` holds this down.
 - Tests are plain Node asserts, no frameworks: `node test/core.test.js`,
   `node test/favorites.test.js`, `node test/platform.test.js`,
   `node test/characters.test.js`. For UI changes, drive the real page in jsdom
@@ -52,13 +55,13 @@ conventions every change must follow.
 Ten tools sharing one transform engine (`FancyText` in
 `assets/js/fancytext-core.js`, requirable from Node):
 
-- **Homepage `/`** — flat gallery of all 40 styles; type once, copy anywhere.
+- **Homepage `/`** — flat gallery of all 42 styles; type once, copy anywhere.
 - **Combiner `/combine/`** — chain up to 6 styles; each step's output feeds
   the next. URL state: `?text=&chain=id1,id2`.
 - **Mixer `/mix/`** — a different style per letter (paint, or pattern
   buttons). URL state: `?text=&styles=id1,-,id2` (`-` = plain, one entry per
   grapheme).
-- **32 style landing pages** — one generated page per style that substitutes
+- **34 style landing pages** — one generated page per style that substitutes
   character for character (`/cursive-text-generator/`, `/bubble-text-generator/`,
   …). Same `styletool.js` runtime, locked to one style with `data-style` on
   `<main>`; the page itself bakes in the full A–Z character map as static HTML
@@ -132,13 +135,13 @@ implementation: photoshrink#7). There is exactly one definition of it:
   homepage is itself a tool surface — the live gallery where you type once and
   copy from any style — not a landing page about the tools. It is also the
   tier-1 owner of the style pages, which is what stops the rail rendering
-  unselected on all 32 of them.
-- The **32 style pages** are tier 2: out of the rail and the sheet body,
+  unselected on all 34 of them.
+- The **34 style pages** are tier 2: out of the rail and the sheet body,
   reached by the sheet's one hub link to `/styles/` plus the `.style-switch`
   chip cluster under the h1 of every style page (its own category's siblings,
-  not all 32).
+  not all 34).
 - `nav_data.STYLE_SLUGS` is asserted against the real catalogue by
-  `build_style_pages.py`, so the "All 32 styles" label cannot drift.
+  `build_style_pages.py`, so the "All 34 styles" label cannot drift.
 - `/kaomoji/` and `/symbols/` are **tier 1**, with `RAIL_MAX = 10`. The tier
   test is the question a page answers, and theirs is "give me a face to put
   beside my words" — not "restyle my words". Neither is the style runtime with
@@ -173,7 +176,7 @@ gallery caps its height (`min(46vh, 420px)`) and scrolls internally.
 
 Two layouts follow from this. The **Mixer result panel sits directly under
 the input**, above the pattern buttons, the paint strip and the palette: the
-palette is 33 tiles long, and a result below it put Copy eleven rows down on
+palette is 35 tiles long, and a result below it put Copy eleven rows down on
 a phone. And the **homepage has one status line** between the control bar and
 the gallery (`.gallery-status`): the preview hint while the box is empty, the
 character count once it is not. As two lines in two large margins they pushed
@@ -293,7 +296,7 @@ Every gallery tile ends in a full-bleed banner. Three rules:
   hanging 2px off each edge.
 
 ### One styler, and it is the homepage
-There is one place on this site where text gets styled, and it has all forty
+There is one place on this site where text gets styled, and it has all forty-two
 styles in it. Everything else hands off to it.
 
 The character pages spent three releases trying to be a second one. First a
@@ -302,7 +305,7 @@ wrong one of the two things it does; then the composer below the grid; then a
 two-slot builder with the face and the words in separate boxes and the
 arrangement carried in the URL. Each round fixed the previous round's
 complaint and kept the mistake underneath: a smaller styler, six styles
-instead of forty, one link away from the real one. Following a homepage tile
+instead of forty-two, one link away from the real one. Following a homepage tile
 into it meant landing on a page that had *lost* the style you clicked to get
 there.
 
@@ -354,7 +357,7 @@ reason the page never needed a text box:
 
 **A card with no line still hands over words.** With nothing carried, the
 link is `/?text=<char> Fancy Text`, not `/?text=<char> `. A bare face at the
-far end gives forty tiles showing a face and nothing else — nothing to see
+far end gives forty-two tiles showing a face and nothing else — nothing to see
 the styles on, which is the whole reason to have gone. `SAMPLE_TEXT` in
 `build_character_pages.py` must match the one in `app.js`;
 `test/characters.test.js` checks that it does.
@@ -363,7 +366,7 @@ Nothing is stored. The line lives in the URL for exactly as long as the
 visitor is inside the picker.
 
 And on the homepage, the face is just **text in the text box**, which is what
-makes the whole arrangement hold together — the forty tiles restyle around it
+makes the whole arrangement hold together — the forty-two tiles restyle around it
 for free, and *Add a face* changes it. No third surface, no `?face=` /
 `?place=` / `?style=` parameters, nothing on the picker pages to keep in sync
 with the styler.

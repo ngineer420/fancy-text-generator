@@ -469,4 +469,12 @@ test("every character tile leaves for a picker page", () => {
   }
 });
 
+test("the link to the full gallery states the real number of styles", () => {
+  const core = require(path.join(ROOT, "assets/js/fancytext-core.js"));
+  for (const hub of ["kaomoji", "symbols"]) {
+    const html = fs.readFileSync(path.join(ROOT, hub, "index.html"), "utf8");
+    assert.strictEqual(Number(html.match(/All (\d+) styles at once/)[1]), core.STYLES.length, hub);
+  }
+});
+
 console.log("\nAll " + passed + " tests passed.");

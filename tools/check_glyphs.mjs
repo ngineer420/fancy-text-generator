@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* Fail if any character in assets/js/characters.js has no glyph in a system font.
+/* Fail if any character in assets/js/characters.js, or any letter of a lookalike
+ * style in assets/js/fancytext-core.js, has no glyph in a system font.
  *
  *     node tools/check_glyphs.mjs
  *
@@ -37,6 +38,7 @@ import { createRequire } from "node:module";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 const Characters = require(join(HERE, "..", "assets", "js", "characters.js"));
+const FancyText = require(join(HERE, "..", "assets", "js", "fancytext-core.js"));
 
 const CHROME = [
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -68,6 +70,19 @@ for (const [kind, list] of [["kaomoji", Characters.KAOMOJI], ["symbols", Charact
         if (!points.has(ch)) points.set(ch, []);
         points.get(ch).push(kind + "/" + group.slug + " " + item.name);
       }
+    }
+  }
+}
+
+// The lookalike alphabets borrow from scripts that a device may have no font
+// for, which the other styles do not.
+const lookalikes = FancyText.CATEGORIES.find((c) => c.id === "symbol-alphabets").ids;
+for (const id of lookalikes) {
+  for (const letter of "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz") {
+    for (const ch of FancyText.STYLE_BY_ID[id].transform(letter)) {
+      if (ch.codePointAt(0) < 0x80 || SKIP_CATEGORY.test(ch)) continue;
+      if (!points.has(ch)) points.set(ch, []);
+      points.get(ch).push("style/" + id + " letter " + letter);
     }
   }
 }
@@ -165,5 +180,5 @@ for (const [ch, why] of result.bad) {
   const cp = "U+" + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
   console.log(`  ${cp} ${why} — ${points.get(ch).slice(0, 3).join("; ")}`);
 }
-console.log("\nReplace or drop these in assets/js/characters.js.");
+console.log("\nReplace or drop these in assets/js/characters.js (kaomoji, symbols) or in the\nstyle maps of assets/js/fancytext-core.js (style/...).");
 process.exit(1);

@@ -417,6 +417,39 @@
       grid.appendChild(panel);
     }
 
+    /* ---------- ready-made examples ---------- */
+    /* The builder bakes these cards as plain, selectable text. The copy action
+       and its label are added here, so JavaScript off leaves no dead control. */
+
+    function wireExample(card) {
+      const text = card.querySelector(".example-out").textContent;
+      const source = card.querySelector(".example-src").textContent;
+      const styleName = config.variants[0].name;
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", "Copy " + source + " in " + styleName);
+
+      const label = document.createElement("span");
+      label.className = "example-copy";
+      label.textContent = "Copy";
+      card.appendChild(label);
+
+      const doCopy = wireCopy(card, () => text, source + " in " + styleName);
+      async function copyExample(evt) {
+        await doCopy(evt);
+        if (!card.classList.contains("is-copied")) return;
+        label.textContent = "Copied ✓";
+        clearTimeout(label._timer);
+        label._timer = setTimeout(() => { label.textContent = "Copy"; }, 1200);
+      }
+      card.addEventListener("click", copyExample);
+      card.addEventListener("keydown", (evt) => {
+        if (evt.key !== "Enter" && evt.key !== " ") return;
+        evt.preventDefault();
+        copyExample(evt);
+      });
+    }
+
     function syncStars() {
       for (const c of cards) {
         if (!c.starEl) continue;
@@ -508,6 +541,7 @@
       if (!grid) return;
       if (config.staticSupport) {
         config.variants.forEach(buildLockedPanel);
+        document.querySelectorAll(".example-card").forEach(wireExample);
       } else {
         findSharedNotes(config.variants);
         config.variants.forEach(buildCard);
