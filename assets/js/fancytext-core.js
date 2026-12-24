@@ -300,6 +300,22 @@
      "₦", "Ø", "₱", "Q", "Ɽ", "₴", "₮", "Ʉ", "V", "₩", "Ӿ", "Ɏ", "Ⱬ"];
   const currencyMap = buildFromString(currencyUpper, currencyUpper, null);
 
+  // Faux Japanese: kanji, plus the katakana ズ レ ソ メ, picked by outline
+  // alone. One set only. G and Q have no convincing lookalike. The version of
+  // this alphabet that circulates on the web uses ㄥ ㄖ ㄒ ㄩ ㄚ, which are
+  // Bopomofo (Chinese phonetic script), so those are deliberately not here.
+  const fauxJapaneseUpper = ["卂", "乃", "匚", "刀", "乇", "千", null, "卄", "工", "亅", "ズ", "レ", "爪",
+     "几", "口", "卩", null, "尺", "丂", "丁", "凵", "ソ", "山", "メ", "丫", "乙"];
+  const fauxJapaneseMap = buildFromString(fauxJapaneseUpper, fauxJapaneseUpper, null);
+
+  // Faux runic: runes picked by outline, not sound. One set only. G, J, V, W
+  // and Z have no convincing lookalike. S is plain on purpose: the rune that
+  // looks like it is ᛋ, and any word with a double S would then spell out the
+  // SS insignia. Do not "complete" the map with it.
+  const fauxRunicUpper = ["ᚨ", "ᛒ", "ᚲ", "ᚦ", "ᛊ", "ᚠ", null, "ᚺ", "ᛁ", null, "ᛕ", "ᛚ", "ᛗ",
+     "ᚾ", "ᛟ", "ᚹ", "ᛩ", "ᚱ", null, "ᛏ", "ᚢ", null, null, "ᚷ", "ᛉ", null];
+  const fauxRunicMap = buildFromString(fauxRunicUpper, fauxRunicUpper, null);
+
   /* ============================= character-substitution effects ============================= */
 
   const FLIP_MAP = {
@@ -565,6 +581,8 @@
     { id: "faux-cyrillic", name: "Faux Cyrillic", transform: mapTransform(fauxCyrillicMap) },
     { id: "greek-style", name: "Greek Style", transform: mapTransform(greekStyleMap) },
     { id: "currency", name: "Currency / Crossed", transform: mapTransform(currencyMap) },
+    { id: "faux-japanese", name: "Faux Japanese", transform: mapTransform(fauxJapaneseMap) },
+    { id: "faux-runic", name: "Faux Runic", transform: mapTransform(fauxRunicMap) },
     { id: "fullwidth", name: "Fullwidth", transform: mapTransform(fullwidthMap) },
     { id: "superscript", name: "Superscript", transform: mapTransform(finalSuperscriptMap) },
     { id: "subscript", name: "Subscript", transform: mapTransform(subscriptMap) },
@@ -622,6 +640,16 @@
       works: "Reads as ordinary text everywhere, because these are normal Unicode letters rather than a maths alphabet.",
       watch: "Unicode has no character for every letter in this style, so the missing ones stay plain. That is the honest fallback, not a fault.",
     },
+    japanese: {
+      kind: "japanese",
+      works: "Real kanji and katakana, so any device that can show Japanese or Chinese text can show these.",
+      watch: "Each character is about twice as wide as a letter, so a long name may be cut off. A few of the kanji are rare and can show as an empty box on an older phone. Underline and strikethrough do not apply to them.",
+    },
+    runic: {
+      kind: "runic",
+      works: "Works on current phones and computers, which come with a font for the Runic block.",
+      watch: "Some devices, mostly older ones, have no runic font and draw every rune as an empty box. Keep a plain version of anything that people must be able to read.",
+    },
     fullwidth: {
       kind: "fullwidth",
       works: "About as safe as fancy text gets: these come from the CJK block, which every font that supports Chinese, Japanese or Korean already has.",
@@ -657,6 +685,7 @@
     "negative-squared": "enclosed", parenthesized: "enclosed",
     "regional-indicator": "flags",
     "faux-cyrillic": "partial", "greek-style": "partial", currency: "partial",
+    "faux-japanese": "japanese", "faux-runic": "runic",
     fullwidth: "fullwidth", spaced: "fullwidth",
     strikethrough: "combining", underline: "combining",
     "double-underline": "combining", slashed: "combining", overline: "combining",
@@ -737,6 +766,8 @@
     { id: "faux-cyrillic", slug: "faux-cyrillic-text-generator" },
     { id: "greek-style", slug: "greek-style-text-generator" },
     { id: "currency", slug: "currency-text-generator" },
+    { id: "faux-japanese", slug: "faux-japanese-text-generator" },
+    { id: "faux-runic", slug: "faux-runic-text-generator" },
     { id: "fullwidth", slug: "wide-text-generator" },
     { id: "superscript", slug: "superscript-generator" },
     { id: "subscript", slug: "subscript-generator" },
@@ -786,7 +817,7 @@
     "squared", "negative-squared", "bold-fraktur", "sans-serif",
     "sans-bold", "sans-italic", "sans-bold-italic", "fullwidth",
     "superscript", "subscript", "spaced", "mirror",
-    "faux-cyrillic", "greek-style", "currency",
+    "faux-cyrillic", "greek-style", "currency", "faux-japanese", "faux-runic",
     "parenthesized", "regional-indicator",
     "double-underline", "slashed", "overline",
     "hearts-between", "ornamental-wrap", "star-wrap",
@@ -828,7 +859,7 @@
     {
       id: "symbol-alphabets",
       title: "Symbol Alphabets",
-      ids: ["faux-cyrillic", "greek-style", "currency"],
+      ids: ["faux-cyrillic", "greek-style", "currency", "faux-japanese", "faux-runic"],
     },
     {
       id: "small-wide",

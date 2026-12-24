@@ -14,7 +14,7 @@ What it writes, all under the repo root:
 Same shape as `build_style_pages.py`, and it imports that module's page shell
 rather than restating it: the head, the AdSense tag, the header, the toolbar
 region and the footer are one definition in one file, so a change to the chrome
-cannot land on 32 style pages and miss 16 character pages.
+cannot land on 34 style pages and miss 16 character pages.
 
 `sitemap.xml` is NOT written here. build_style_pages.py owns that file and
 imports CHARACTER_URLS from `character_page_copy.py` to include these pages, so
@@ -285,7 +285,7 @@ def related(hub, groups, current_slug):
         rows.append('    </ul>')
     rows.append('    <h3>Style the text around them</h3>')
     rows.append('    <ul class="style-links">')
-    rows.append('      <li><a href="/">All 40 styles at once</a></li>')
+    rows.append('      <li><a href="/">All 42 styles at once</a></li>')
     rows.append('      <li><a href="/styles/">Every style, one page each</a></li>')
     rows.append('      <li><a href="/%s/">%s</a></li>'
                 % (other, "Text symbols to copy" if other == "symbols" else "Kaomoji and text emoticons"))

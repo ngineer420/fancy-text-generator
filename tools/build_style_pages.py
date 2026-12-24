@@ -61,12 +61,12 @@ SITE = "https://fontloom.com"
 # new one. These are the values the hand-written pages carry; bump both here
 # and there in the same commit whenever the asset changes.
 ASSET_V = {
-    "css": 35,
+    "css": 36,
     "toolbar": 1,
-    "core": 14,
+    "core": 15,
     "site": 2,
     "favorites": 6,
-    "styletool": 3,
+    "styletool": 4,
     "characters": 9,
 }
 
@@ -111,6 +111,9 @@ PLAIN_NOTE = {
     "default": "no character for it exists in Unicode, so it stays exactly as you typed it",
     "upside-down": "these are symmetrical: turned over they land on the same shape",
     "small-caps": "capitals are already capital-shaped, so they pass through untouched",
+    "faux-cyrillic": "this style has no convincing Cyrillic lookalike for it, so it stays exactly as you typed it",
+    "faux-japanese": "this style has no convincing Japanese lookalike for it, so it stays exactly as you typed it",
+    "faux-runic": "this style has no rune for it, so it stays exactly as you typed it",
 }
 
 MARK_BEGIN = "<!-- BEGIN generated style links (tools/build_style_pages.py) -->"
@@ -146,8 +149,10 @@ def breadcrumb(trail):
 
 def load_catalogue():
     """Run the engine under Node and read back the catalogue plus every map."""
+    words = {sid: [w for _heading, group in copy["examples"]["groups"] for w in group]
+             for sid, copy in COPY.items() if "examples" in copy}
     proc = subprocess.run(
-        ["node", os.path.join(HERE, "dump_styles.js")],
+        ["node", os.path.join(HERE, "dump_styles.js"), json.dumps(words)],
         capture_output=True, text=True,
     )
     if proc.returncode != 0:
@@ -165,7 +170,7 @@ def keyword_heading(slug):
     """'bold-text-generator' -> 'Bold Text Generator', for the <h1>.
 
     The heading is the query, title-cased. Derived rather than written out
-    thirty-two times, because a hand-typed h1 that drifts from its own URL is
+    thirty-four times, because a hand-typed h1 that drifts from its own URL is
     the one mistake on a page like this that actually costs traffic.
     """
     return " ".join(w.capitalize() for w in slug.split("-"))
@@ -337,6 +342,32 @@ def charmap_section(style):
     return "\n".join(parts)
 
 
+def examples_section(style, copy):
+    """Ready-made words in this style, or None if the copy lists none.
+
+    The copy holds only the source words; the output comes from the engine.
+    The cards are plain text here. styletool.js makes them copy targets, so
+    there is no dead button with JavaScript off.
+    """
+    examples = copy.get("examples")
+    if not examples:
+        return None
+    outputs = {e["src"]: e["out"] for e in style["examples"]}
+    out = ['  <section class="container-narrow explainer style-examples">',
+           '    <h2>%s</h2>' % esc(examples["heading"]),
+           '    <p>%s</p>' % esc(examples["note"])]
+    for heading, words in examples["groups"]:
+        out.append('    <h3>%s</h3>' % esc(heading))
+        out.append('    <ul class="example-grid">')
+        for w in words:
+            out.append('      <li><div class="example-card"><span class="example-out">%s</span>'
+                       '<span class="example-src">%s</span></div></li>'
+                       % (esc(outputs[w]), esc(w)))
+        out.append('    </ul>')
+    out.append('  </section>')
+    return "\n".join(out)
+
+
 def support_section(style):
     s = style["support"]
     return """  <section class="container-narrow explainer">
@@ -354,11 +385,11 @@ def style_switch(style, catalogue):
     Portfolio spec #13: a style page is the same styletool runtime with one
     parameter baked in, so it is tier 2 — out of the rail and the sheet body,
     and instead a tight cluster of real <a href> siblings inside the tool's own
-    control panel, plus one hub link. Before this the 32 style pages had no
+    control panel, plus one hub link. Before this the style pages had no
     sibling link above the fold at all and were dead ends off the header.
 
-    The cluster is the style's own category (3-9 entries), not all 32: a row of
-    thirty-two chips is the homepage link mesh again, not a switcher.
+    The cluster is the style's own category (3-9 entries), not all 34: a row of
+    thirty-four chips is the homepage link mesh again, not a switcher.
     """
     cat = next((c for c in catalogue["categories"] if c["id"] == style["category"]), None)
     family = [s for s in catalogue["styles"] if s["category"] == style["category"]]
@@ -462,6 +493,10 @@ def style_page(style, catalogue, styles_by_id):
   <div id="copy-live-region" class="visually-hidden" aria-live="polite"></div>
 """ % (esc(catalogue["sample"]), esc(style["sample"])))
 
+    examples = examples_section(style, copy)
+    if examples:
+        body.append(examples)
+
     body.append('  <section class="container-narrow explainer">')
     body.append('    <h2>%s</h2>' % esc(copy["intro_heading"]))
     body.append('    <p>%s</p>' % esc(copy["intro"]))
@@ -494,7 +529,7 @@ def style_page(style, catalogue, styles_by_id):
 def styles_hub(catalogue):
     """/styles/ — the hub the toolbar's sheet points at.
 
-    The 32 style pages are tier 2, so the chrome gives them exactly one link
+    The 34 style pages are tier 2, so the chrome gives them exactly one link
     (portfolio spec #13) and this is where it lands. It is a real page rather
     than the homepage's `#all-styles` fragment because the in-page switcher on
     every style page also needs a "see all" destination, and a fragment of a

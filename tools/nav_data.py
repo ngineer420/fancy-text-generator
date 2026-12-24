@@ -30,9 +30,9 @@ NOUN = "tools"
 
 # Tier-1 tools, in rail order (the rail shows RAIL_MAX of them — see below).
 # "/" is in the rail because it is itself a tool surface: the homepage is the
-# live gallery where you type once and copy from any of the forty styles, not a
+# live gallery where you type once and copy from any of the forty-two styles, not a
 # landing page about the tools. It is also the tier-1 owner of the style pages,
-# which is what stops the rail rendering unselected on all 32 of them.
+# which is what stops the rail rendering unselected on all 34 of them.
 #   label -> rail chip text, <= 18 chars
 #   long  -> anchor text in the sheet and in any footer/in-body list
 #   group -> sheet grouping key, in use here: this site is past 8 destinations
@@ -65,7 +65,7 @@ GROUPS = [
     ("chars",  "Characters to put beside them"),
 ]
 
-# Slugs of the 32 style landing pages. STYLE_COUNT is asserted against the real
+# Slugs of the 34 style landing pages. STYLE_COUNT is asserted against the real
 # catalogue by build_style_pages.py, so the sheet's hub label cannot drift as
 # styles are added.
 STYLE_SLUGS = [
@@ -80,7 +80,8 @@ STYLE_SLUGS = [
     "squared-text-generator", "black-squared-text-generator",
     "parenthesized-text-generator", "flag-letters-generator",
     "faux-cyrillic-text-generator", "greek-style-text-generator",
-    "currency-text-generator", "wide-text-generator", "superscript-generator",
+    "currency-text-generator", "faux-japanese-text-generator",
+    "faux-runic-text-generator", "wide-text-generator", "superscript-generator",
     "subscript-generator", "strikethrough-text-generator",
     "underline-text-generator", "double-underline-text-generator",
     "slashed-text-generator", "overline-text-generator",
@@ -100,7 +101,7 @@ SYMBOL_KINDS = [
 ]
 
 # One hub link, for the one tier-2 family whose owner cannot carry it in the
-# rail: the 32 style pages, whose owner is the homepage. The character families
+# rail: the 34 style pages, whose owner is the homepage. The character families
 # need no hub link now that their owners are rail chips.
 HUBS = [
     ("/styles/", "All %d styles" % STYLE_COUNT),

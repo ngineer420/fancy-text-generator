@@ -1,15 +1,15 @@
 """Page copy for the generated style landing pages.
 
 One entry per id in `FancyText.STYLE_PAGES`. This lives here rather than in
-the engine because it is only ever read at build time: shipping thirty-two
-intros and ninety-six FAQ answers inside fancytext-core.js would put ten
+the engine because it is only ever read at build time: shipping thirty-four
+intros and a hundred-odd FAQ answers inside fancytext-core.js would put ten
 kilobytes of prose on every page of the site to serve one of them.
 
 Fields:
 
     tagline         the line under the h1
     intro_heading   the h2 above the prose; every one is different, because a
-                    heading templated across thirty-two near-identical pages
+                    heading templated across thirty-four near-identical pages
                     is the tell that they are near-identical pages
     title           <title>, before the " | fontloom" suffix
     description     meta description
@@ -17,6 +17,9 @@ Fields:
     faq             (question, answer) pairs, rendered as h3/p and as
                     FAQPage JSON-LD
     aka             the other phrases people search for this style
+    examples        optional ready-to-copy block under the tool: a heading, a
+                    note, and (heading, source words) groups. Source words
+                    only; the engine makes the output at build time
 
 `tools/build_style_pages.py` fails rather than falling back if a style has no
 entry here.
@@ -379,6 +382,14 @@ COPY = {
              'Cover art, band names, a poster pastiche, a joke about a cold war thriller. It carries one very specific visual reference and almost nothing else, which is fine when that reference is what you want. Bear in mind that mixing scripts can trip filters on services watching for lookalike impersonation.'),
         ],
         "aka": ['russian style text', 'fake russian font', 'cyrillic looking letters'],
+        "examples": {
+            "heading": 'Faux Cyrillic names and words, ready to copy',
+            "note": 'Every letter in these has a lookalike, so nothing is left in plain Latin. They are the English spellings in costume, not Russian words.',
+            "groups": [
+                ('Names', ['ANNA', 'MARIA', 'NATASHA', 'NIKITA', 'BORIS', 'IRINA']),
+                ('Words', ['WINTER', 'STAR', 'PARTY', 'MOSCOW', 'BEAR', 'KARMA']),
+            ],
+        },
     },
     'greek-style': {
         "tagline": 'The symbol alphabet display names were made of in 2006',
@@ -413,6 +424,40 @@ COPY = {
              'It pastes anywhere text goes, since the letters are characters and not a font or a skin. Whether a particular game or storefront accepts them is a rule it sets for itself, and plenty restrict names to basic Latin. If yours is refused, try converting two or three letters instead of the whole tag.'),
         ],
         "aka": ['crossed letters', 'money symbol text', 'gamer tag font', 'stroked letters'],
+    },
+    'faux-japanese': {
+        "tagline": 'Kanji and katakana that look like Latin letters, and not a translation',
+        "intro_heading": 'It looks Japanese. It does not say anything in Japanese.',
+        "title": 'Faux Japanese Text Generator: Kanji Looking Letters',
+        "description": 'Swap Latin letters for kanji and kana lookalikes you can copy and paste. It only looks Japanese and is not a translation. G, Q and digits stay as typed.',
+        "intro": 'This is a costume and not a translation. Each letter is replaced by a Japanese character with a similar outline, and the meaning of that character is ignored. 山 stands in for W and means mountain. 口 stands in for O and means mouth. 刀 stands in for D and means sword. Four of the shapes, ズ, レ, ソ and メ, are katakana, which stand for the sounds zu, re, so and me rather than K, L, V and X.',
+        "second": 'There is one set, so capitals and lowercase give the same result. G and Q have no believable match and stay as you typed them, and so do digits and punctuation. Short words in a display name, a playlist title or a poster read best, because the eye fills in the Latin letters. Do not use it for a tattoo, a shop sign or anything addressed to people who read Japanese: to them it is a row of unrelated characters.',
+        "faq": [
+            ('Does this translate my text into Japanese?',
+             'No. It only looks like Japanese. The characters are chosen for their shape, so the result has no meaning and no sensible pronunciation in the language. If you need real Japanese, use a translator, and ask a person who reads the language before you print the result on anything.'),
+            ('Are these real Japanese characters?',
+             'They are real characters, but not all of them are in daily use. 山, 口, 千 and 工 are among the first kanji a child learns. Others, such as 卂, 乇 and 丂, are rare forms that most Japanese readers never write. They are here only because they resemble A, E and S.'),
+            ('Why can I not underline or strike through this text?',
+             'An underline here is an extra mark drawn to the width of the character below it. These characters are wide, so the marks join into a solid bar that hides the text. The generator leaves the marks off wide characters for that reason.'),
+        ],
+        "aka": ['japanese style text', 'fake japanese font', 'kanji looking letters', 'japanese looking font'],
+    },
+    'faux-runic': {
+        "tagline": 'Runes that look like Latin letters, and not a translation into Old Norse',
+        "intro_heading": 'Runes chosen by shape, not by sound',
+        "title": 'Faux Runic Text Generator: Viking Looking Letters',
+        "description": 'Swap Latin letters for rune lookalikes you can copy and paste. It is not a translation, and the runes do not match the sounds. Some letters stay as typed.',
+        "intro": 'This is a lookalike alphabet and not a translation. Each letter is replaced by the rune that resembles it most, and the runes do not match the sounds. ᚦ stands in for D, but its sound is th. ᚹ stands in for P, but its sound is w. ᛉ stands in for Y and ᚷ for X, although one is a z sound and the other is a g. A few pairs, such as ᛒ and B or ᚱ and R, do agree, because both alphabets have related ancestors.',
+        "second": 'G, J, S, V, W and Z stay as you typed them, and so do digits and punctuation. There is one set, so capitals and lowercase give the same runes. The straight strokes suit a clan name, a game character or a chapter heading for a fantasy story. They do not suit an inscription that has to be correct: for that you need a transliteration into one specific runic alphabet, made by sound.',
+        "faq": [
+            ('Is this how a Viking would have written my name?',
+             'No. This only looks runic. A rune carver wrote sounds, in the runic alphabet of that time and place, and this style matches shapes. It also mixes runes from different centuries: ᚲ and ᛊ belong to the oldest set, while ᛕ and ᛩ are medieval additions. Do not use the result for a tattoo or an inscription.'),
+            ('Why does the letter S stay plain?',
+             'The rune that looks most like S is the lightning-shaped ᛋ, and two of them side by side form the insignia of the Nazi SS. Any name with a double S would spell it by accident. The generator leaves S as a Latin letter so that you do not paste that symbol into a profile.'),
+            ('Why do I see empty boxes in place of the runes?',
+             'The device has no font for the Runic block. Current phones and computers include one, but some older devices do not. The text itself is correct, and the same message shows runes on another device. No generator can repair this, because the font belongs to the person who reads the text.'),
+        ],
+        "aka": ['viking text generator', 'fake rune font', 'rune looking letters', 'norse style text'],
     },
     'fullwidth': {
         "tagline": 'Double width letters from the CJK block, the aesthetic staple',

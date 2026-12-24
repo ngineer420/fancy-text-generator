@@ -12,6 +12,10 @@
  * construction: STYLE_PAGES excludes the random (zalgo) styles.
  *
  *     node tools/dump_styles.js > /tmp/styles.json
+ *
+ * An optional argument is a JSON object of style id -> source words. Each
+ * style named there gets an `examples` list with the engine's output for
+ * every word, so the ready-made examples cannot drift from the tool either.
  */
 "use strict";
 
@@ -21,6 +25,7 @@ const UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const LOWER = "abcdefghijklmnopqrstuvwxyz".split("");
 const DIGITS = "0123456789".split("");
 const SAMPLE = "Fancy Text";
+const EXAMPLES = process.argv[2] ? JSON.parse(process.argv[2]) : {};
 
 function row(style, chars) {
   return chars.map((ch) => {
@@ -49,6 +54,7 @@ const styles = FancyText.STYLE_PAGES.map((page) => {
     upper: row(style, UPPER),
     lower: row(style, LOWER),
     digits: row(style, DIGITS),
+    examples: (EXAMPLES[page.id] || []).map((src) => ({ src: src, out: style.transform(src) })),
   };
 });
 

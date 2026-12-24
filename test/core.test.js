@@ -483,4 +483,92 @@ test("the gallery starts with the most-copied styles and lists each style one ti
   assert.deepStrictEqual(TILE_ORDER.slice().sort(), STYLES.map((s) => s.id).sort());
 });
 
+/* ---------------------------- lookalike alphabets ---------------------------- */
+
+const { analyse } = require("../tools/platform_check.js");
+const fs = require("fs");
+const path = require("path");
+const page = (slug) => fs.readFileSync(path.join(__dirname, "..", slug, "index.html"), "utf8");
+
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const LOOKALIKES = ["faux-cyrillic", "greek-style", "currency", "faux-japanese", "faux-runic"];
+const NEW_LOOKALIKES = {
+  "faux-japanese": {
+    map: "卂乃匚刀乇千G卄工亅ズレ爪几口卩Q尺丂丁凵ソ山メ丫乙",
+    plain: "GQ", kind: "japanese", blocks: ["CJK Unified Ideographs", "Katakana"],
+  },
+  "faux-runic": {
+    map: "ᚨᛒᚲᚦᛊᚠGᚺᛁJᛕᛚᛗᚾᛟᚹᛩᚱSᛏᚢVWᚷᛉZ",
+    plain: "GJSVWZ", kind: "runic", blocks: ["Runic"],
+  },
+};
+
+test("the new lookalike styles have the exact map, in both cases", () => {
+  for (const [id, want] of Object.entries(NEW_LOOKALIKES)) {
+    const plainLower = (out) => Array.from(out).map((ch) => (/[A-Z]/.test(ch) ? ch.toLowerCase() : ch)).join("");
+    assert.strictEqual(t(id)(ALPHABET), want.map, id);
+    assert.strictEqual(t(id)(ALPHABET.toLowerCase()), plainLower(want.map), id + " lowercase");
+    const out = Array.from(want.map);
+    assert.strictEqual(out.length, 26, id + " does not give one code point per letter");
+    assert.strictEqual(new Set(out).size, 26, id + " uses one character for two letters");
+  }
+});
+
+test("the new lookalike styles leave digits, punctuation and unmapped letters as typed", () => {
+  for (const [id, want] of Object.entries(NEW_LOOKALIKES)) {
+    const text = "0123456789 .,!?'-_()&@#é" + want.plain + want.plain.toLowerCase();
+    assert.strictEqual(t(id)(text), text, id);
+  }
+});
+
+test("the new lookalike styles stay in their own script", () => {
+  for (const [id, want] of Object.entries(NEW_LOOKALIKES)) {
+    const a = analyse(id);
+    assert.deepStrictEqual(a.blocks.slice().sort(), want.blocks, id);
+    assert.deepStrictEqual([a.rtl, a.emoji, a.colourRisk], [[], [], []], id);
+    assert.strictEqual(FancyText.supportNote(id).kind, want.kind);
+  }
+});
+
+test("faux runic never emits the sigel rune, so a double S cannot spell the SS insignia", () => {
+  assert.ok(!/[ᛋᛌ]/.test(t("faux-runic")(ALPHABET + ALPHABET.toLowerCase())));
+  assert.ok(t("faux-runic")("Boss").endsWith("ss"));
+});
+
+test("the lookalike pages form one category and each links to the other four", () => {
+  const cat = FancyText.CATEGORIES.find((c) => c.id === "symbol-alphabets");
+  assert.deepStrictEqual(cat.ids, LOOKALIKES);
+  for (const id of LOOKALIKES) {
+    const html = page(FancyText.stylePagePath(id));
+    for (const other of LOOKALIKES) {
+      if (other === id) continue;
+      assert.ok(html.includes('href="' + FancyText.stylePagePath(other) + '"'), id + " does not link to " + other);
+    }
+  }
+});
+
+test("each new lookalike page says that it is not a translation", () => {
+  for (const id of Object.keys(NEW_LOOKALIKES)) {
+    const main = page(FancyText.stylePagePath(id)).split("<main")[1];
+    assert.ok(/not a translation/.test(main), id);
+  }
+});
+
+test("the faux Cyrillic examples are engine output, between the tool and the intro", () => {
+  const html = page(FancyText.stylePagePath("faux-cyrillic"));
+  const cards = [...html.matchAll(/<span class="example-out">([^<]+)<\/span><span class="example-src">([^<]+)<\/span>/g)];
+  assert.strictEqual(cards.length, 12);
+  for (const [, out, src] of cards) {
+    assert.strictEqual(out, t("faux-cyrillic")(src), src);
+    assert.ok(!/[A-Za-z]/.test(out), src + " leaves a letter plain");
+  }
+  const at = ['class="tool-shell"', 'class="example-card"', "It looks Russian. It is not Russian."]
+    .map((needle) => html.indexOf(needle));
+  assert.ok(at[0] !== -1 && at[0] < at[1] && at[1] < at[2], "wrong order: " + at);
+});
+
+test("the homepage states the real number of styles", () => {
+  assert.strictEqual(Number(page("").match(/id="style-count">(\d+)</)[1]), STYLES.length);
+});
+
 console.log("\nAll " + count + " tests passed.");
