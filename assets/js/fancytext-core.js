@@ -312,6 +312,13 @@
   // and Z have no convincing lookalike. S is plain on purpose: the rune that
   // looks like it is ᛋ, and any word with a double S would then spell out the
   // SS insignia. Do not "complete" the map with it.
+  //
+  // The map is not free of loaded runes. ᛊ, used for E, is the older form of
+  // that same S rune, so "meet" does contain two S runes in a row. It stays
+  // because its shape is a Σ and not a lightning bolt. ᛟ (O) and ᛉ (Y) have
+  // been used by extremist groups and also have many ordinary uses. They stay
+  // because O and Y are hard to read without them, and the page warns about
+  // both.
   const fauxRunicUpper = ["ᚨ", "ᛒ", "ᚲ", "ᚦ", "ᛊ", "ᚠ", null, "ᚺ", "ᛁ", null, "ᛕ", "ᛚ", "ᛗ",
      "ᚾ", "ᛟ", "ᚹ", "ᛩ", "ᚱ", null, "ᛏ", "ᚢ", null, null, "ᚷ", "ᛉ", null];
   const fauxRunicMap = buildFromString(fauxRunicUpper, fauxRunicUpper, null);
@@ -642,7 +649,7 @@
     },
     japanese: {
       kind: "japanese",
-      works: "Real kanji and katakana, so any device that can show Japanese or Chinese text can show these.",
+      works: "Real kanji and katakana, so most devices that can show Japanese or Chinese text can show these.",
       watch: "Each character is about twice as wide as a letter, so a long name may be cut off. A few of the kanji are rare and can show as an empty box on an older phone. Underline and strikethrough do not apply to them.",
     },
     runic: {

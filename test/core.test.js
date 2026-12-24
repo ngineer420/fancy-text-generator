@@ -530,9 +530,11 @@ test("the new lookalike styles stay in their own script", () => {
   }
 });
 
-test("faux runic never emits the sigel rune, so a double S cannot spell the SS insignia", () => {
+test("faux runic never emits the lightning-shaped S rune, and warns about the loaded runes it does emit", () => {
+  // ᛊ (for E) is an S rune too. It is allowed because it is drawn as a Σ.
   assert.ok(!/[ᛋᛌ]/.test(t("faux-runic")(ALPHABET + ALPHABET.toLowerCase())));
   assert.ok(t("faux-runic")("Boss").endsWith("ss"));
+  assert.ok(/mainly ᛟ and ᛉ, .*extremist groups/.test(page("faux-runic-text-generator")));
 });
 
 test("the lookalike pages form one category and each links to the other four", () => {
